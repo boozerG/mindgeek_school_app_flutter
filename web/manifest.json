@@ -1,0 +1,11 @@
+{
+  "name": "Mindgeek School",
+  "short_name": "Mindgeek",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F5F2EB",
+  "theme_color": "#C96F50",
+  "description": "Mindgeek School ERP & LMS",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
