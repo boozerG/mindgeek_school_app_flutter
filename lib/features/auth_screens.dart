@@ -75,9 +75,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 hintText: 'http://localhost:3000/api/v1',
               ),
             ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                ActionChip(
+                  label: const Text('Render Cloud', style: TextStyle(fontSize: 11.5)),
+                  onPressed: () => ctrl.text = ApiClient.cloudApiUrl,
+                ),
+                ActionChip(
+                  label: const Text('Android Emulator', style: TextStyle(fontSize: 11.5)),
+                  onPressed: () => ctrl.text = 'http://10.0.2.2:3000/api/v1',
+                ),
+                ActionChip(
+                  label: const Text('Localhost', style: TextStyle(fontSize: 11.5)),
+                  onPressed: () => ctrl.text = 'http://localhost:3000/api/v1',
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             const Text(
-              'Tip: Use http://10.0.2.2:3000/api/v1 on Android emulator or your machine LAN IP on a physical device.',
+              'Default on mobile is https://mindgeek.onrender.com/api/v1 (first request after idle may take ~40s to wake Render).',
               style: TextStyle(fontSize: 12),
             ),
           ],
@@ -431,7 +450,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   setState(() {
                                     _schoolCtrl.text = d.school;
                                     _emailCtrl.text = d.email;
-                                    _passCtrl.text = 'Greenwood2026';
+                                    if (_passCtrl.text.trim().isEmpty) {
+                                      _passCtrl.text = 'Greenwood2026';
+                                    }
                                     _error = null;
                                   });
                                 },

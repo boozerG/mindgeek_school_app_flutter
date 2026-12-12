@@ -6,9 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: 'Default Mindgeek API URL baked into app (optional, e.g. https://mindgeek.onrender.com/api/v1)'
+        description: 'Default Mindgeek API URL baked into app'
         required: false
-        default: ''
+        default: 'https://mindgeek.onrender.com/api/v1'
+
+env:
+  DEFAULT_API_URL: ${{ inputs.api_url || 'https://mindgeek.onrender.com/api/v1' }}
 
 permissions:
   contents: write
@@ -31,11 +34,7 @@ jobs:
       - run: flutter test
       - name: Build release APK
         run: |
-          if [ -n "${{ inputs.api_url }}" ]; then
-            flutter build apk --release --dart-define=API_URL=${{ inputs.api_url }}
-          else
-            flutter build apk --release
-          fi
+          flutter build apk --release --dart-define=API_URL=${DEFAULT_API_URL}
           cp build/app/outputs/flutter-apk/app-release.apk Mindgeek-android.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -54,11 +53,7 @@ jobs:
       - run: flutter pub get
       - name: Build iOS release (no codesign) & package IPA
         run: |
-          if [ -n "${{ inputs.api_url }}" ]; then
-            flutter build ios --release --no-codesign --dart-define=API_URL=${{ inputs.api_url }}
-          else
-            flutter build ios --release --no-codesign
-          fi
+          flutter build ios --release --no-codesign --dart-define=API_URL=${DEFAULT_API_URL}
           mkdir -p Payload
           cp -r build/ios/iphoneos/Runner.app Payload/
           zip -qry Mindgeek-ios-unsigned.ipa Payload

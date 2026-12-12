@@ -41,3 +41,8 @@ coverage/
 **/android/**/GeneratedPluginRegistrant.java
 **/android/key.properties
 *.jks
+
+/dist/
+
+*.xlsx
+

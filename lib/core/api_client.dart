@@ -45,13 +45,13 @@ class ApiClient {
       : _http = httpClient ?? createPlatformHttpClient(),
         _baseUrl = initialBaseUrl ?? defaultBaseUrl();
 
+  static const String cloudApiUrl = 'https://mindgeek.onrender.com/api/v1';
+
   static String defaultBaseUrl() {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return _normalizeUrl(envUrl);
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:3000/api/v1';
-    }
-    return 'http://localhost:3000/api/v1';
+    if (kIsWeb) return 'http://localhost:3000/api/v1';
+    return cloudApiUrl;
   }
 
   String get baseUrl => _baseUrl;
@@ -163,7 +163,7 @@ class ApiClient {
         'PATCH' => _http.patch(uri, headers: headers, body: encoded),
         'DELETE' => _http.delete(uri, headers: headers),
         _ => throw ArgumentError('Unsupported HTTP method $method'),
-      }.timeout(const Duration(seconds: 20));
+      }.timeout(const Duration(seconds: 65));
     } catch (_) {
       throw const ApiException(
         0,
