@@ -16,9 +16,10 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _schoolCtrl = TextEditingController(text: 'greenwood');
   final _emailCtrl = TextEditingController(text: 'principal@greenwood.example');
-  final _passCtrl = TextEditingController(text: 'Greenwood2026');
+  final _passCtrl = TextEditingController(text: kDemoPassword);
   final _mfaCtrl = TextEditingController();
 
+  String _selectedEmail = 'principal@greenwood.example';
   String? _mfaToken;
   String? _error;
   bool _busy = false;
@@ -354,14 +355,58 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          TextField(
-                            controller: _emailCtrl,
-                            keyboardType: TextInputType.emailAddress,
+                          DropdownButtonFormField<String>(
+                            value: _selectedEmail,
+                            isExpanded: true,
                             decoration: const InputDecoration(
                               labelText: 'Email',
                               prefixIcon: Icon(Icons.mail_outline, size: 19),
                             ),
+                            items: [
+                              ...kDemoAccounts.map(
+                                (d) => DropdownMenuItem(
+                                  value: d.email,
+                                  child: Text(
+                                    '${d.email} — ${d.role} (${d.label})',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ),
+                              ),
+                              const DropdownMenuItem(
+                                value: '__custom__',
+                                child: Text('Other / custom email…', style: TextStyle(fontSize: 13)),
+                              ),
+                            ],
+                            onChanged: (v) {
+                              if (v == null) return;
+                              setState(() {
+                                _selectedEmail = v;
+                                _error = null;
+                                if (v == '__custom__') {
+                                  _emailCtrl.clear();
+                                } else {
+                                  final hit = kDemoAccounts.firstWhere((d) => d.email == v);
+                                  _schoolCtrl.text = hit.school;
+                                  _emailCtrl.text = hit.email;
+                                  if (_passCtrl.text.trim().isEmpty) {
+                                    _passCtrl.text = kDemoPassword;
+                                  }
+                                }
+                              });
+                            },
                           ),
+                          if (_selectedEmail == '__custom__') ...[
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _emailCtrl,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(
+                                labelText: 'Custom email address',
+                                prefixIcon: Icon(Icons.alternate_email, size: 19),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           TextField(
                             controller: _passCtrl,
@@ -448,10 +493,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                 label: Text('${d.label} · ${d.role}', style: const TextStyle(fontSize: 11.5)),
                                 onPressed: () {
                                   setState(() {
+                                    _selectedEmail = d.email;
                                     _schoolCtrl.text = d.school;
                                     _emailCtrl.text = d.email;
                                     if (_passCtrl.text.trim().isEmpty) {
-                                      _passCtrl.text = 'Greenwood2026';
+                                      _passCtrl.text = kDemoPassword;
                                     }
                                     _error = null;
                                   });

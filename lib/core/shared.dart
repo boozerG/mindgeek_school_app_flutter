@@ -218,15 +218,24 @@ String todayIso() => DateTime.now().toIso8601String().substring(0, 10);
 
 String currentMonthIso() => DateTime.now().toIso8601String().substring(0, 7);
 
-/// Seeded demo accounts from `apps/api/src/db/seed.ts` (password: `Greenwood2026`).
+const String kDemoPassword = '1234';
+
+/// Seeded demo accounts from `apps/api/src/db/seed.ts` (password: `1234`).
 const List<({String label, String role, String school, String email})> kDemoAccounts = [
-  (label: 'Dr. Meera Iyer', role: 'Principal (Admin)', school: 'greenwood', email: 'principal@greenwood.example'),
-  (label: 'Greenwood Trust', role: 'Owner (Admin)', school: 'greenwood', email: 'owner@greenwood.example'),
+  (label: 'Dr. Meera Iyer', role: 'Principal', school: 'greenwood', email: 'principal@greenwood.example'),
+  (label: 'Greenwood Trust', role: 'Owner', school: 'greenwood', email: 'owner@greenwood.example'),
   (label: 'Anjali Desai', role: 'School Admin', school: 'greenwood', email: 'admin@greenwood.example'),
   (label: 'Anita Rao', role: 'Accountant', school: 'greenwood', email: 'accounts@greenwood.example'),
-  (label: 'Rahul Verma', role: 'Teacher + Parent', school: 'greenwood', email: 'rahul.verma@greenwood.example'),
+  (label: 'Rahul Verma', role: 'Teacher (Maths) + Parent', school: 'greenwood', email: 'rahul.verma@greenwood.example'),
+  (label: 'Neha Joshi', role: 'Teacher (Science)', school: 'greenwood', email: 'neha.joshi@greenwood.example'),
+  (label: 'Sarah Thomas', role: 'Teacher (English)', school: 'greenwood', email: 'sarah.thomas@greenwood.example'),
+  (label: 'Arvind Das', role: 'Teacher (Social Science)', school: 'greenwood', email: 'arvind.das@greenwood.example'),
+  (label: 'Pooja Sharma', role: 'Teacher (Hindi)', school: 'greenwood', email: 'pooja.sharma@greenwood.example'),
+  (label: 'Imran Shaikh', role: 'Teacher (CS)', school: 'greenwood', email: 'imran.shaikh@greenwood.example'),
+  (label: 'Vikas Rana', role: 'Teacher (PE)', school: 'greenwood', email: 'vikas.rana@greenwood.example'),
+  (label: 'Lina Fernandes', role: 'Teacher (Art)', school: 'greenwood', email: 'lina.fernandes@greenwood.example'),
   (label: 'Kavita Menon', role: 'Parent', school: 'greenwood', email: 'kavita.menon@greenwood.example'),
-  (label: 'Aarav Menon', role: 'Student', school: 'greenwood', email: 'aarav.menon@greenwood.example'),
-  (label: 'Riverside Principal', role: 'Riverside Owner', school: 'riverside', email: 'principal@riverside.example'),
+  (label: 'Aarav Menon', role: 'Student (Class X-A)', school: 'greenwood', email: 'aarav.menon@greenwood.example'),
+  (label: 'Riverside Principal', role: 'Owner (Riverside)', school: 'riverside', email: 'principal@riverside.example'),
   (label: 'Platform Admin', role: 'Superadmin', school: '', email: 'platform@mindgeek.example'),
 ];
