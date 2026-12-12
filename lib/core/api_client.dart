@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'http_client_io.dart' if (dart.library.js_interop) 'http_client_web.dart';
 
 class ApiException implements Exception {
   final int statusCode;
@@ -31,7 +32,7 @@ Map<String, dynamic> cleanBody(Map<String, dynamic> raw) {
 }
 
 class ApiClient {
-  http.Client _http;
+  final http.Client _http;
   SharedPreferences? _prefs;
   String _baseUrl;
   String? _accessToken;
@@ -41,7 +42,7 @@ class ApiClient {
   VoidCallback? onSessionCleared;
 
   ApiClient({http.Client? httpClient, String? initialBaseUrl})
-      : _http = httpClient ?? http.Client(),
+      : _http = httpClient ?? createPlatformHttpClient(),
         _baseUrl = initialBaseUrl ?? defaultBaseUrl();
 
   static String defaultBaseUrl() {

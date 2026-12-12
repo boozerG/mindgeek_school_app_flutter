@@ -799,9 +799,12 @@ class _TimetableViewState extends State<TimetableView> {
                             .where((e) => e['day'] == day && e['period'] == pIdx)
                             .firstOrNull;
                         final sub = cell?['subjectCode'] ?? cell?['subjectName'] ?? '—';
-                        final extra = _mode == 'teacher'
-                            ? cell?['sectionLabel']?.toString()
-                            : (cell?['teacher'] as Map?)?['name']?.toString();
+                        String? extra;
+                        if (cell != null) {
+                          extra = _mode == 'teacher'
+                              ? cell['sectionLabel']?.toString()
+                              : (cell['teacher'] as Map?)?['name']?.toString();
+                        }
                         return DataCell(
                           InkWell(
                             onTap: canEdit ? () => _editCell(day, pIdx) : null,

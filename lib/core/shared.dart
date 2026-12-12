@@ -1,5 +1,6 @@
 /// Shared domain constants, permission logic, grading, and integer-paise arithmetic
 /// mirrored from `@mindgeek/shared` (`libs/shared/src/index.ts`).
+library;
 
 const int kPasswordMin = 10;
 const int kLibraryLoanDays = 14;
