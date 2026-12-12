@@ -1,4 +1,4 @@
-package com.mindgeek.school
+package com.mindgeek.mindgeek_school_app
 
 import io.flutter.embedding.android.FlutterActivity
 

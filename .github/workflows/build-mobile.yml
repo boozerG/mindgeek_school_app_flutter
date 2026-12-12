@@ -1,0 +1,93 @@
+name: Build Android APK & iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Default Mindgeek API URL baked into app (optional, e.g. https://mindgeek.onrender.com/api/v1)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Android Release APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - name: Build release APK
+        run: |
+          if [ -n "${{ inputs.api_url }}" ]; then
+            flutter build apk --release --dart-define=API_URL=${{ inputs.api_url }}
+          else
+            flutter build apk --release
+          fi
+          cp build/app/outputs/flutter-apk/app-release.apk Mindgeek-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mindgeek-android-apk
+          path: Mindgeek-android.apk
+
+  build-ios:
+    name: iOS Unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+      - run: flutter pub get
+      - name: Build iOS release (no codesign) & package IPA
+        run: |
+          if [ -n "${{ inputs.api_url }}" ]; then
+            flutter build ios --release --no-codesign --dart-define=API_URL=${{ inputs.api_url }}
+          else
+            flutter build ios --release --no-codesign
+          fi
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qry Mindgeek-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mindgeek-ios-unsigned-ipa
+          path: Mindgeek-ios-unsigned.ipa
+
+  publish-release:
+    name: Publish Downloadable Release
+    needs: [build-android, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create or update latest mobile test release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-mobile
+          name: Mindgeek Mobile Test Builds (Android APK & iOS IPA)
+          make_latest: true
+          prerelease: true
+          files: |
+            dist/Mindgeek-android.apk
+            dist/Mindgeek-ios-unsigned.ipa
+          body: |
+            Automated test builds from `main`:
+            - **Android**: Download **`Mindgeek-android.apk`**, tap to install on any Android phone (allow *Install unknown apps* if prompted).
+            - **iPhone (iOS)**: iOS cannot open `.apk` files. **`Mindgeek-ios-unsigned.ipa`** can be sideloaded onto an iPhone using **Sideloadly** or **AltStore** with a free Apple ID (or signed for TestFlight with an Apple Developer account).
+            - **Connecting to Backend**: Tap the **Server icon** (top-right of the Sign-in screen) and enter your hosted or Wi-Fi LAN API URL (`https://<your-host>/api/v1` or `http://<pc-lan-ip>:3000/api/v1`).

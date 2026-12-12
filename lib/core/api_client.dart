@@ -46,6 +46,8 @@ class ApiClient {
         _baseUrl = initialBaseUrl ?? defaultBaseUrl();
 
   static String defaultBaseUrl() {
+    const envUrl = String.fromEnvironment('API_URL');
+    if (envUrl.isNotEmpty) return _normalizeUrl(envUrl);
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:3000/api/v1';
     }
